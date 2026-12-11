@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/package-check.yml
       - .github/workflows/release.yml
+      - CHANGELOG.md
       - CMakeLists.txt
       - Cargo.toml
       - Cargo.lock
@@ -33,6 +34,7 @@ on:
     paths:
       - .github/workflows/package-check.yml
       - .github/workflows/release.yml
+      - CHANGELOG.md
       - CMakeLists.txt
       - Cargo.toml
       - Cargo.lock
@@ -187,3 +189,21 @@ jobs:
             }
           }
           JS
+
+  release-notes:
+    name: Check release notes
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read package version
+        id: pkg
+        run: echo "version=$(jq -r .version package.json)" >> "${GITHUB_OUTPUT}"
+
+      - name: Extract release notes preview
+        uses: felixtensor/extract-release-notes@fbeecb23542fce1c1299bf215652b2ffbd71885f # v1.0.1
+        with:
+          version: ${{ steps.pkg.outputs.version }}
